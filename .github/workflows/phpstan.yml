@@ -1,32 +1,12 @@
 name: PHPStan
 on:
-  push:
-    branches:
-      - trunk
-    paths:
-      - '**/*.php'
-      - 'composer.json'
-      - 'composer.lock'
-      - 'phpstan.neon.dist'
-      - 'phpstan-baseline.neon'
-      - 'tests/phpstan/**'
-      - '.github/workflows/phpstan.yml'
-      - '!build/**/*.asset.php'
-  pull_request:
-    paths:
-      - '**/*.php'
-      - 'composer.json'
-      - 'composer.lock'
-      - 'phpstan.neon.dist'
-      - 'phpstan-baseline.neon'
-      - 'tests/phpstan/**'
-      - '.github/workflows/phpstan.yml'
-      - '!build/**/*.asset.php'
+  pull_request: {"paths": ["**/*.php", "composer.json", "composer.lock", "phpstan.neon.dist", "phpstan-baseline.neon", "tests/phpstan/**", ".github/workflows/phpstan.yml", "!build/**/*.asset.php"], "branches": ["cwci-80d302b9ea5c08401943-base"]}
 permissions:
   contents: read
+
 jobs:
   phpstan:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7

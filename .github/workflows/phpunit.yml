@@ -1,28 +1,12 @@
 name: Unit Testing
 on:
-  push:
-    branches:
-      - trunk
-    paths:
-      - '**/*.php'
-      - 'composer.json'
-      - 'composer.lock'
-      - 'phpunit.xml.dist'
-      - 'phpcs.xml'
-      - '.github/workflows/phpunit.yml'
-      - '!build/**/*.asset.php'
-  pull_request:
-    paths:
-      - '**/*.php'
-      - 'composer.json'
-      - 'composer.lock'
-      - 'phpunit.xml.dist'
-      - 'phpcs.xml'
-      - '.github/workflows/phpunit.yml'
-      - '!build/**/*.asset.php'
+  pull_request: {"paths": ["**/*.php", "composer.json", "composer.lock", "phpunit.xml.dist", "phpcs.xml", ".github/workflows/phpunit.yml", "!build/**/*.asset.php"], "branches": ["cwci-80d302b9ea5c08401943-base"]}
+permissions:
+  contents: read
+
 jobs:
   phpunit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       mysql:
         image: mariadb:10.4
@@ -32,6 +16,7 @@ jobs:
           - 3306:3306
         options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=10s --health-retries=10
     strategy:
+      fail-fast: false
       matrix:
         php-versions: ['7.4', '8.3', '8.5']
         include:
@@ -69,7 +54,7 @@ jobs:
           WP_ENVIRONMENT_TYPE: production
 
   coverage:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       mysql:
         image: mariadb:10.4
@@ -199,16 +184,3 @@ jobs:
             exit 1
           fi
 
-      - name: Annotate Coverage Warnings in PR
-        if: always() && github.event_name == 'pull_request'
-        run: |
-          # Check if we have any errors in the checkstyle report
-          if grep -q '<error' coverage-warnings.xml; then
-            echo "Found coverage warnings to annotate"
-            echo "Converting checkstyle report to PR annotations..."
-            cs2pr --graceful-warnings coverage-warnings.xml
-          else
-            echo "No coverage warnings found in checkstyle report"
-          fi
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
